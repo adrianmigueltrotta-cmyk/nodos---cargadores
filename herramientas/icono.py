@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ícono elegido para la app Nodos: fondo cobre, lazo blanco y la palabra NODOS debajo.
-Uso: python3 -I icono_final.py <lazo.png> <Montserrat-ExtraBold.ttf> <carpeta icons de salida> [captura.jpg carpeta_vista_previa]"""
+Uso: python3 -I icono_final.py <lazo_blanco.png> <Montserrat-ExtraBold.ttf> <carpeta icons de salida> [captura.jpg carpeta_vista_previa]"""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -21,16 +21,10 @@ def degradado(c1, c2):
 
 
 def lazo(ancho):
+    """El lazo en blanco. LAZO es la silueta ya redibujada con bordes lisos (ver lazo_vector.py)."""
     src = Image.open(LAZO).convert("RGBA")
     src = src.crop(src.getbbox())
-    alto = round(ancho * src.height / src.width)
-    # la imagen original es chica: se suaviza el contorno al doble de tamaño y se vuelve a definir el borde, para que quede liso
-    a = src.getchannel("A").point(lambda v: 255 if v > 40 else 0).resize((ancho * 2, alto * 2), Image.LANCZOS)
-    a = a.filter(ImageFilter.GaussianBlur(ancho / 55)).point(lambda v: max(0, min(255, round((v - 128) * 9 + 128))))
-    a = a.resize((ancho, alto), Image.LANCZOS)
-    out = Image.new("RGBA", (ancho, alto), BLANCO + (0,))
-    out.putalpha(a)
-    return out
+    return src.resize((ancho, round(ancho * src.height / src.width)), Image.LANCZOS)
 
 
 def con_sombra(base, capa, x, y, fuerza=0.28):

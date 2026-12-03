@@ -15,7 +15,8 @@ Es un sitio estático: se publica tal cual con GitHub Pages. Se instala desde el
 - `data/tarifas.json`: base de tarifas reducida. Se genera con `herramientas/achicar_tarifas.py` a partir del `data/tarifas.json` de la plataforma web; no cambia ningún valor, sólo quita lo que la app no usa.
 - `sw.js`: funcionamiento sin conexión. **Al cambiar cualquier archivo hay que cambiar `VERSION`** para que los teléfonos descarguen la versión nueva.
 - `manifest.webmanifest`, `icons/`, `img/`: instalación y marca.
-- `herramientas/icono.py`: genera los íconos (fondo cobre, lazo blanco y la palabra NODOS) a partir de `img/lazo.png` y la tipografía Montserrat ExtraBold.
+- `herramientas/icono.py`: genera los íconos (fondo cobre, lazo blanco y la palabra NODOS) a partir de `herramientas/lazo_blanco.png` y la tipografía Montserrat ExtraBold.
+- `herramientas/lazo_vector.py`: redibuja el lazo con bordes lisos a partir del logotipo original y genera `lazo_blanco.png`.
 
 ## Para tener en cuenta
 
