@@ -6,40 +6,43 @@
 <title>Nodos</title>
 <meta name="description" content="Costo mensual de luz y factibilidad de cargadores rápidos, con los cuadros tarifarios de Argentina.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a222d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nodos">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <style>
-/* Plan: app de teléfono, una columna y navegación abajo, al alcance del pulgar. Tinta azul pizarra y acento cobre del logo de Nodos;
-   los colores de situación (verde, azul, ámbar, naranja, gris, rojo) son semánticos. Tipografía del sistema para no descargar nada. */
+/* Plan: app de teléfono, una columna y navegación abajo, al alcance del pulgar. Negro y amarillo de la marca Nodos (identidad Circuito): el negro es la tinta y el acento, el amarillo resalta botones y selección;
+   los colores de situación (verde, azul, ámbar, naranja, gris, rojo) son semánticos. Tipografía Space Grotesk, guardada con la app para que funcione sin conexión. */
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/space-grotesk-400.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/space-grotesk-500.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-grotesk-700.woff2) format("woff2")}
 :root{
-  --fondo:#f2f4f6; --panel:#ffffff; --panel2:#f7f8fa; --tinta:#2a3442; --tenue:#5c6876; --linea:#d8dde3; --linea2:#e8ebef;
-  --cobre:#a3623b; --cobre-s:#f5e9df; --sobre-cobre:#ffffff; --pizarra:#2f3a4a; --sobre-pizarra:#f3f5f7;
+  --fondo:#f5f5f1; --panel:#ffffff; --panel2:#fafaf7; --tinta:#121212; --tenue:#5b5b54; --linea:#dcdcd4; --linea2:#eaeae4;
+  --amarillo:#ffc81f; --sobre-amarillo:#121212; --cobre:#121212; --cobre-s:#fff3c4; --sobre-cobre:#ffc81f; --pizarra:#121212; --sobre-pizarra:#fafaf7;
   --ok:#1b7447; --ok-f:#dcf1e4; --amp:#0d6e68; --amp-f:#d7efec; --bat:#1f5ea6; --bat-f:#dde9f7; --cons:#8a5a06; --cons-f:#fbeecd;
-  --obra:#ad4f17; --obra-f:#fbe3d3; --falta:#5c6876; --falta-f:#e7eaee; --no:#b0261f; --no-f:#f8dcda;
-  --usa:#56657a; --libre:#b9c6d4; --foco:#c98b62; --elegido:#2f3a4a; --sobre-elegido:#f3f5f7;
-  --texto:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --obra:#ad4f17; --obra-f:#fbe3d3; --falta:#5b5b54; --falta-f:#e9e9e3; --no:#b0261f; --no-f:#f8dcda;
+  --usa:#77776f; --libre:#c9c9c0; --foco:#121212; --elegido:#121212; --sobre-elegido:#ffc81f;
+  --texto:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --r:14px; --nav:60px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){ color-scheme:dark;
-    --fondo:#121821; --panel:#1a222d; --panel2:#202a37; --tinta:#e7ecf1; --tenue:#9aa7b5; --linea:#2f3b4a; --linea2:#273240;
-    --cobre:#dda47d; --cobre-s:#3a2a20; --sobre-cobre:#23160e; --pizarra:#0c1118; --sobre-pizarra:#e7ecf1;
-    --ok:#6bd09a; --ok-f:#173a29; --amp:#5fd0c6; --amp-f:#12383a; --bat:#86b8ee; --bat-f:#1a3350; --cons:#ebc267; --cons-f:#3f3112;
-    --obra:#f0a071; --obra-f:#44281a; --falta:#a5b1be; --falta-f:#27323f; --no:#f19089; --no-f:#48201e;
-    --usa:#7f8ea3; --libre:#3d4b5c; --foco:#dda47d; --elegido:#dda47d; --sobre-elegido:#23160e; }
+  --fondo:#121212; --panel:#1c1c1a; --panel2:#242422; --tinta:#f2f2ec; --tenue:#a9a99f; --linea:#34342f; --linea2:#2a2a26;
+  --amarillo:#ffc81f; --sobre-amarillo:#121212; --cobre:#ffc81f; --cobre-s:#3a3112; --sobre-cobre:#121212; --pizarra:#0a0a0a; --sobre-pizarra:#f2f2ec;
+  --ok:#6bd09a; --ok-f:#173a29; --amp:#5fd0c6; --amp-f:#12383a; --bat:#86b8ee; --bat-f:#1a3350; --cons:#ebc267; --cons-f:#3f3112;
+  --obra:#f0a071; --obra-f:#44281a; --falta:#a9a99f; --falta-f:#2c2c28; --no:#f19089; --no-f:#48201e;
+  --usa:#8a8a80; --libre:#45453f; --foco:#ffc81f; --elegido:#ffc81f; --sobre-elegido:#121212; }
 }
 :root[data-theme="dark"]{ color-scheme:dark;
-  --fondo:#121821; --panel:#1a222d; --panel2:#202a37; --tinta:#e7ecf1; --tenue:#9aa7b5; --linea:#2f3b4a; --linea2:#273240;
-  --cobre:#dda47d; --cobre-s:#3a2a20; --sobre-cobre:#23160e; --pizarra:#0c1118; --sobre-pizarra:#e7ecf1;
+  --fondo:#121212; --panel:#1c1c1a; --panel2:#242422; --tinta:#f2f2ec; --tenue:#a9a99f; --linea:#34342f; --linea2:#2a2a26;
+  --amarillo:#ffc81f; --sobre-amarillo:#121212; --cobre:#ffc81f; --cobre-s:#3a3112; --sobre-cobre:#121212; --pizarra:#0a0a0a; --sobre-pizarra:#f2f2ec;
   --ok:#6bd09a; --ok-f:#173a29; --amp:#5fd0c6; --amp-f:#12383a; --bat:#86b8ee; --bat-f:#1a3350; --cons:#ebc267; --cons-f:#3f3112;
-  --obra:#f0a071; --obra-f:#44281a; --falta:#a5b1be; --falta-f:#27323f; --no:#f19089; --no-f:#48201e;
-  --usa:#7f8ea3; --libre:#3d4b5c; --foco:#dda47d; --elegido:#dda47d; --sobre-elegido:#23160e; }
+  --obra:#f0a071; --obra-f:#44281a; --falta:#a9a99f; --falta-f:#2c2c28; --no:#f19089; --no-f:#48201e;
+  --usa:#8a8a80; --libre:#45453f; --foco:#ffc81f; --elegido:#ffc81f; --sobre-elegido:#121212; }
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -57,17 +60,16 @@ button{cursor:pointer}
 .col{max-width:540px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
 
 /* encabezado y navegación inferior */
-header.top{background:var(--panel);border-bottom:1px solid var(--linea);padding-top:env(safe-area-inset-top,0px)}
+header.top{background:var(--pizarra);color:var(--sobre-pizarra);--aro:var(--amarillo);border-bottom:1px solid var(--pizarra);padding-top:env(safe-area-inset-top,0px)}
+header.top :focus-visible{outline-color:var(--amarillo)}
 header.top .col{display:flex;align-items:center;justify-content:space-between;gap:12px;height:50px}
-.logo{display:flex;align-items:center;height:24px}
-.logo .nod{height:24px;width:72px;background:var(--tinta);-webkit-mask:url(img/nod.png) center/contain no-repeat;mask:url(img/nod.png) center/contain no-repeat}
-.logo img{height:24px;width:auto;display:block}
-header.top small{font-size:12px;color:var(--tenue)}
+.logo{display:block;height:25px;width:auto}
+header.top small{font-size:12px;color:var(--sobre-pizarra);opacity:.78}
 nav.pie{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.pie .col{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav);padding-left:0;padding-right:0}
 nav.pie a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--tenue);font-size:11.5px;font-weight:600}
 nav.pie svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav.pie a[aria-current="page"]{color:var(--cobre)}
+nav.pie a[aria-current="page"]{color:var(--tinta);font-weight:700;box-shadow:inset 0 3px 0 var(--amarillo)}
 
 /* bloques */
 main{display:flex;flex-direction:column;gap:14px;padding-top:16px}
@@ -81,8 +83,8 @@ main{display:flex;flex-direction:column;gap:14px;padding-top:16px}
 .fila.sep{justify-content:space-between;flex-wrap:nowrap;align-items:flex-start}
 .eti{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .aviso{font-size:14.5px;color:var(--tenue)}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cobre);background:var(--cobre);color:var(--sobre-cobre);border-radius:10px;padding:10px 16px;font-weight:700;min-height:46px;text-decoration:none}
-.btn.sec{background:var(--panel);color:var(--cobre)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--amarillo);background:var(--amarillo);color:var(--sobre-amarillo);border-radius:10px;padding:10px 16px;font-weight:700;min-height:46px;text-decoration:none}
+.btn.sec{background:var(--panel);color:var(--tinta);border-color:var(--tinta)}
 .btn.gris{background:var(--panel);border-color:var(--linea);color:var(--tinta)}
 .btn.mini{min-height:38px;padding:6px 12px;font-size:14px}
 .confirmar{font-weight:600}
@@ -129,7 +131,7 @@ details.mas[open]>summary{margin-bottom:12px}
 .total .grande{font-size:34px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .total .grande small{font-size:14px;font-weight:500;color:var(--tenue);letter-spacing:0}
 .partes{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--linea2)}
-.p-fijo{background:var(--usa)} .p-pot{background:var(--pizarra)} .p-en{background:var(--cobre)}
+.p-fijo{background:var(--usa)} .p-pot{background:var(--pizarra)} .p-en{background:var(--amarillo)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .p-pot{background:var(--libre)}}
 :root[data-theme="dark"] .p-pot{background:var(--libre)}
 .desglose{margin:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
@@ -209,7 +211,7 @@ details.mas[open]>summary{margin-bottom:12px}
 <body>
 <header class="top">
   <div class="col">
-    <span class="logo" role="img" aria-label="Nodos"><span class="nod"></span><img src="img/lazo.png" alt=""></span>
+    <svg class="logo" role="img" aria-label="Nodos" viewBox="0 -791 3165 872" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-101.18 -860.88) scale(10.1176)"><path d="M24 69 L24 27 L76 73 L76 31" fill="none" stroke="currentColor" stroke-width="13" stroke-linejoin="round"></path><circle cx="24" cy="79" r="7.5" fill="none" stroke="var(--aro, currentColor)" stroke-width="7"></circle><circle cx="76" cy="21" r="7.5" fill="none" stroke="var(--aro, currentColor)" stroke-width="7"></circle></g><path d="M1145.4117647058824 14Q1071.4117647058824 14 1012.4117647058824 -16.0Q953.4117647058823 -46 919.4117647058823 -103.0Q885.4117647058823 -160 885.4117647058823 -240V-256Q885.4117647058823 -336 919.4117647058823 -393.0Q953.4117647058823 -450 1012.4117647058824 -480.0Q1071.4117647058824 -510 1145.4117647058824 -510Q1219.4117647058824 -510 1278.4117647058824 -480.0Q1337.4117647058824 -450 1371.4117647058824 -393.0Q1405.4117647058824 -336 1405.4117647058824 -256V-240Q1405.4117647058824 -160 1371.4117647058824 -103.0Q1337.4117647058824 -46 1278.4117647058824 -16.0Q1219.4117647058824 14 1145.4117647058824 14ZM1145.4117647058824 -98Q1203.4117647058824 -98 1241.4117647058824 -135.5Q1279.4117647058824 -173 1279.4117647058824 -243V-253Q1279.4117647058824 -323 1241.9117647058824 -360.5Q1204.4117647058824 -398 1145.4117647058824 -398Q1087.4117647058824 -398 1049.4117647058824 -360.5Q1011.4117647058823 -323 1011.4117647058823 -253V-243Q1011.4117647058823 -173 1049.4117647058824 -135.5Q1087.4117647058824 -98 1145.4117647058824 -98Z M1701.4117647058824 14Q1642.4117647058824 14 1590.9117647058824 -15.5Q1539.4117647058824 -45 1508.4117647058824 -102.0Q1477.4117647058824 -159 1477.4117647058824 -240V-256Q1477.4117647058824 -337 1508.4117647058824 -394.0Q1539.4117647058824 -451 1590.4117647058824 -480.5Q1641.4117647058824 -510 1701.4117647058824 -510Q1746.4117647058824 -510 1776.9117647058824 -499.5Q1807.4117647058824 -489 1826.4117647058824 -473.0Q1845.4117647058824 -457 1855.4117647058824 -439H1873.4117647058824V-700H1999.4117647058824V0H1875.4117647058824V-60H1857.4117647058824Q1840.4117647058824 -32 1804.9117647058824 -9.0Q1769.4117647058824 14 1701.4117647058824 14ZM1739.4117647058824 -96Q1797.4117647058824 -96 1836.4117647058824 -133.5Q1875.4117647058824 -171 1875.4117647058824 -243V-253Q1875.4117647058824 -325 1836.9117647058824 -362.5Q1798.4117647058824 -400 1739.4117647058824 -400Q1681.4117647058824 -400 1642.4117647058824 -362.5Q1603.4117647058824 -325 1603.4117647058824 -253V-243Q1603.4117647058824 -171 1642.4117647058824 -133.5Q1681.4117647058824 -96 1739.4117647058824 -96Z M2355.4117647058824 14Q2281.4117647058824 14 2222.4117647058824 -16.0Q2163.4117647058824 -46 2129.4117647058824 -103.0Q2095.4117647058824 -160 2095.4117647058824 -240V-256Q2095.4117647058824 -336 2129.4117647058824 -393.0Q2163.4117647058824 -450 2222.4117647058824 -480.0Q2281.4117647058824 -510 2355.4117647058824 -510Q2429.4117647058824 -510 2488.4117647058824 -480.0Q2547.4117647058824 -450 2581.4117647058824 -393.0Q2615.4117647058824 -336 2615.4117647058824 -256V-240Q2615.4117647058824 -160 2581.4117647058824 -103.0Q2547.4117647058824 -46 2488.4117647058824 -16.0Q2429.4117647058824 14 2355.4117647058824 14ZM2355.4117647058824 -98Q2413.4117647058824 -98 2451.4117647058824 -135.5Q2489.4117647058824 -173 2489.4117647058824 -243V-253Q2489.4117647058824 -323 2451.9117647058824 -360.5Q2414.4117647058824 -398 2355.4117647058824 -398Q2297.4117647058824 -398 2259.4117647058824 -360.5Q2221.4117647058824 -323 2221.4117647058824 -253V-243Q2221.4117647058824 -173 2259.4117647058824 -135.5Q2297.4117647058824 -98 2355.4117647058824 -98Z M2917.4117647058824 14Q2820.4117647058824 14 2758.4117647058824 -28.0Q2696.4117647058824 -70 2683.4117647058824 -148L2799.4117647058824 -178Q2806.4117647058824 -143 2822.9117647058824 -123.0Q2839.4117647058824 -103 2863.9117647058824 -94.5Q2888.4117647058824 -86 2917.4117647058824 -86Q2961.4117647058824 -86 2982.4117647058824 -101.5Q3003.4117647058824 -117 3003.4117647058824 -140Q3003.4117647058824 -163 2983.4117647058824 -175.5Q2963.4117647058824 -188 2919.4117647058824 -196L2891.4117647058824 -201Q2839.4117647058824 -211 2796.4117647058824 -228.5Q2753.4117647058824 -246 2727.4117647058824 -277.0Q2701.4117647058824 -308 2701.4117647058824 -357Q2701.4117647058824 -431 2755.4117647058824 -470.5Q2809.4117647058824 -510 2897.4117647058824 -510Q2980.4117647058824 -510 3035.4117647058824 -473.0Q3090.4117647058824 -436 3107.4117647058824 -376L2990.4117647058824 -340Q2982.4117647058824 -378 2957.9117647058824 -394.0Q2933.4117647058824 -410 2897.4117647058824 -410Q2861.4117647058824 -410 2842.4117647058824 -397.5Q2823.4117647058824 -385 2823.4117647058824 -363Q2823.4117647058824 -339 2843.4117647058824 -327.5Q2863.4117647058824 -316 2897.4117647058824 -310L2925.4117647058824 -305Q2981.4117647058824 -295 3026.9117647058824 -278.5Q3072.4117647058824 -262 3098.9117647058824 -231.5Q3125.4117647058824 -201 3125.4117647058824 -149Q3125.4117647058824 -71 3068.9117647058824 -28.5Q3012.4117647058824 14 2917.4117647058824 14Z" fill="currentColor"></path></svg>
     <small>Tarifas y cargadores</small>
   </div>
 </header>

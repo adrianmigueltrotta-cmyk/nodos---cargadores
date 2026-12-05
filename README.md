@@ -14,9 +14,9 @@ Es un sitio estático: se publica tal cual con GitHub Pages. Se instala desde el
 - `motor.js`: el cálculo. Es el mismo archivo de la plataforma web, sin cambios.
 - `data/tarifas.json`: base de tarifas reducida. Se genera con `herramientas/achicar_tarifas.py` a partir del `data/tarifas.json` de la plataforma web; no cambia ningún valor, sólo quita lo que la app no usa.
 - `sw.js`: funcionamiento sin conexión. **Al cambiar cualquier archivo hay que cambiar `VERSION`** para que los teléfonos descarguen la versión nueva.
-- `manifest.webmanifest`, `icons/`, `img/`: instalación y marca.
-- `herramientas/icono.py`: genera los íconos (fondo cobre con el lazo blanco centrado) a partir de `herramientas/lazo_blanco.png`.
-- `herramientas/lazo_vector.py`: redibuja el lazo con bordes lisos a partir del logotipo original y genera `lazo_blanco.png`.
+- `manifest.webmanifest`, `icons/`: instalación y marca.
+- `fonts/`: tipografía Space Grotesk (licencia SIL Open Font), guardada con la app para que funcione sin conexión.
+- `herramientas/marca.py`: genera el logotipo (la N de circuito seguida de "odos", en trazados) y los íconos, amarillo `#ffc81f` y negro `#121212`. El logotipo va pegado dentro de `index.html`.
 
 ## Para tener en cuenta
 
