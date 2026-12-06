@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nodos</title>
-<meta name="description" content="Costo mensual de luz y factibilidad de cargadores rápidos, con los cuadros tarifarios de Argentina.">
+<meta name="description" content="Cuánto sube la luz de tu casa con un cargador, costo mensual de luz y factibilidad de cargadores para estaciones, comercios e industrias, con los cuadros tarifarios de Argentina.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
@@ -73,7 +73,8 @@ nav.pie a[aria-current="page"]{color:var(--tinta);font-weight:700;box-shadow:ins
 
 /* bloques */
 main{display:flex;flex-direction:column;gap:14px;padding-top:16px}
-.vista,#e-form,#e-res,#c-res{display:flex;flex-direction:column;gap:14px}
+.vista,#e-form,#e-res,#c-res,#cg-estacion,#cg-hogar{display:flex;flex-direction:column;gap:14px}
+#cg-estacion[hidden],#cg-hogar[hidden],.puertas[hidden],.chips[hidden]{display:none}
 .bajada{color:var(--tenue);margin-top:-8px}
 .card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
 .sub{color:var(--tenue);font-size:14.5px}
@@ -111,6 +112,14 @@ select:disabled{color:var(--tenue);background:var(--panel2)}
 .unidad input:focus{outline:none}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+.puertas{display:flex;flex-direction:column;gap:12px}
+.puerta{font:inherit;color:var(--tinta);text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--linea);border-top:4px solid var(--tinta);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
+.puerta.am{border-top-color:var(--amarillo)}
+.puerta b{font-size:19px;line-height:1.2}
+.puerta span{color:var(--tenue);font-size:14px}
+.puerta i{font-style:normal;font-weight:600;background:var(--amarillo);color:var(--sobre-amarillo);border-radius:9px;padding:9px 14px;align-self:flex-start;margin-top:4px}
+.puerta.gr i{background:var(--panel);color:var(--tinta);border:1px solid var(--linea)}
 .chips button{border:1px solid var(--linea);background:var(--panel);border-radius:10px;padding:8px 13px;font-weight:600;font-size:14.5px;min-height:44px}
 .chips button[aria-pressed="true"]{background:var(--elegido);border-color:var(--elegido);color:var(--sobre-elegido)}
 .stepper{display:inline-flex;align-self:flex-start;align-items:center;border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:var(--panel)}
@@ -224,8 +233,15 @@ details.mas[open]>summary{margin-bottom:12px}
   <!-- ============ Costo de luz ============ -->
   <section class="vista" id="v-costo">
     <h1>¿Cuánto pago de luz?</h1>
-    <p class="bajada">Estimá la factura mensual de un comercio o una industria con el cuadro tarifario vigente.</p>
+    <p class="bajada">Estimá la factura mensual de una casa, un comercio o una industria con el cuadro tarifario vigente.</p>
     <div class="card">
+      <div class="campo"><span class="lbl">¿De quién es la factura?</span>
+        <div class="chips" id="c-quien" role="group" aria-label="Tipo de usuario">
+          <button type="button" data-quien="hogar" aria-pressed="false">Hogar</button>
+          <button type="button" data-quien="comercio" aria-pressed="true">Comercio o industria</button>
+        </div>
+        <span class="chica">Abajo se calcula con las tarifas comerciales e industriales. Para una casa, elegí Hogar.</span>
+      </div>
       <div class="campo"><label for="c-prov">Provincia</label><select id="c-prov"></select></div>
       <div class="campo"><label for="c-dist">Distribuidora</label><select id="c-dist"></select></div>
       <div class="dos">
@@ -254,8 +270,18 @@ details.mas[open]>summary{margin-bottom:12px}
 
   <!-- ============ Cargadores ============ -->
   <section class="vista" id="v-cargadores" hidden>
-    <h1>¿Tu estación puede sumar cargadores rápidos?</h1>
-    <p class="bajada">Tres pasos con datos de tu factura de luz. El resultado se actualiza mientras cargás.</p>
+    <h1 id="cg-titulo">¿Dónde querés sumar un cargador?</h1>
+    <p class="bajada" id="cg-bajada">Elegí tu caso. Los dos modos calculan con los mismos cuadros tarifarios.</p>
+    <div class="chips" id="cg-modo" role="group" aria-label="Modo" hidden>
+      <button type="button" data-modo="hogar" aria-pressed="false">Hogar</button>
+      <button type="button" data-modo="estacion" aria-pressed="false">Estación / Comercio / Industria</button>
+    </div>
+    <div class="puertas" id="cg-elegir">
+      <button type="button" class="puerta am" data-modo="hogar"><b>Hogar</b><span>Cuánto sube tu factura de luz al sumar un cargador de auto, moto o bici eléctrica. Enchufe común o cargador de corriente alterna de 3,7 a 22 kW.</span><i>Calcular para mi casa</i></button>
+      <button type="button" class="puerta gr" data-modo="estacion"><b>Estación / Comercio / Industria</b><span>Si la potencia contratada alcanza y qué conviene si falta. Cargadores rápidos de 50 kW o más, y de 7,4 a 30 kW (AC y DC) para comercios chicos.</span><i>Evaluar mi negocio</i></button>
+    </div>
+    <div id="cg-hogar" hidden><div id="hg-caja"></div></div>
+    <div id="cg-estacion" hidden>
     <div class="card">
       <div class="est-fila">
         <div class="campo"><label for="e-sel">Estación</label><select id="e-sel"></select></div>
@@ -269,6 +295,7 @@ details.mas[open]>summary{margin-bottom:12px}
     <div class="fijo" id="e-mini" aria-live="polite"></div>
     <div id="e-form"></div>
     <div id="e-res"></div>
+    </div>
   </section>
 
   <!-- ============ Más ============ -->
@@ -278,8 +305,15 @@ details.mas[open]>summary{margin-bottom:12px}
     <div class="card"><h3>Datos de tarifas</h3><p class="sub" id="m-datos"></p></div>
     <div class="card"><h3>Qué trae esta app</h3>
       <p class="sub">Es la versión liviana de Nodos para el teléfono. Hace lo básico:</p>
-      <ul class="incluye"><li>Estimar el costo mensual de luz y compararlo entre distribuidoras.</li><li>Evaluar si una estación puede sumar cargadores rápidos y qué opciones tiene.</li></ul>
+      <ul class="incluye"><li>Calcular cuánto sube la factura de tu casa al sumar un cargador de auto, moto o bici.</li><li>Estimar el costo mensual de luz de una casa, un comercio o una industria, y compararlo entre distribuidoras.</li><li>Evaluar si una estación, un comercio o una industria puede sumar cargadores y qué opciones tiene.</li></ul>
       <p class="sub">Quedan en la plataforma web: el mapa y la ficha de cada distribuidora, el mercado mayorista, la base de datos con Excel, el diagrama y las marcas de baterías, la rentabilidad, el orden de prioridad entre estaciones y el informe en PDF.</p>
+    </div>
+    <div class="card"><h3>Qué cubre cada modo</h3>
+      <p class="sub"><b>Hogar.</b> Cuánto sube la factura de una casa con un cargador: enchufe común (2,3 kW) o corriente alterna de 3,7, 7,4, 11 o 22 kW. Muestra los kWh y los pesos extra por mes, la factura de hoy contra la factura con cargador, si cambiás de categoría y qué revisar antes de instalar. No ofrece cargadores de corriente continua.</p>
+      <p class="sub"><b>Estación / Industria.</b> El asistente de tres pasos para cargadores rápidos de 50 kW o más: potencia contratada, potencia registrada, consumo, batería y pedido de más potencia.</p>
+      <p class="sub"><b>Comercio chico.</b> El mismo asistente, con cargadores de 7,4 a 30 kW (de corriente alterna o continua). No evalúa batería salvo que lo pidas. Se elige en el paso 3.</p>
+      <p class="sub"><b>Subsidio en el modo Hogar.</b> El cálculo con subsidio usa el bloque de consumo y el precio bonificado que trae el cuadro tarifario de cada distribuidora. Depende del régimen vigente a la fecha de ese cuadro (hoy, Subsidios Energéticos Focalizados, Decreto 943/2025): el bloque y el descuento cambian mes a mes y según la zona. Donde el cuadro cargado no trae los valores con subsidio, o si marcás «No sé», la estimación es sin subsidio. Donde Nodos no tiene la tarifa de hogares, muestra «sin dato».</p>
+      <p class="sub">Todos los resultados son estimaciones, sin impuestos salvo que se indique. La app da los mismos resultados que la plataforma web: usan el mismo cálculo.</p>
     </div>
     <div class="card"><h3>Tus datos</h3><p class="sub">Lo que cargás se guarda sólo en este teléfono. No se envía a ningún lado.</p><div class="fila" id="m-borrar"></div></div>
   </section>
@@ -295,6 +329,8 @@ details.mas[open]>summary{margin-bottom:12px}
 </nav>
 
 <script src="motor.js"></script>
+<script src="hogar.js"></script>
+<script src="hogar_vista.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

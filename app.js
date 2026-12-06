@@ -3,7 +3,7 @@
 (function () {
 "use strict";
 var M = window.NodosMotor, DB = null;
-var CLAVE = "nodos-cargadores-v1", CLAVE_C = "nodos-movil-costo", CLAVE_I = "nodos-movil-instalar";
+var CLAVE = "nodos-cargadores-v1", CLAVE_C = "nodos-movil-costo", CLAVE_I = "nodos-movil-instalar", CLAVE_M = "nodos-movil-modo";
 var S = { sel: null, ests: [] };
 var C = { prov: "", dist: "", kw: 150, kwh: 20000, ten: "BT", pico: 25, valle: 20, imp: false };
 var $ = function (id) { return document.getElementById(id); };
@@ -20,6 +20,14 @@ var CL = {
 };
 var EST = { actualizado: ["ok", "Cuadro actualizado"], sin_cambios: ["ok", "Cuadro sin cambios"], desactualizado: ["cons", "Hay un cuadro más nuevo sin cargar"], pendiente: ["falta", "Sin cuadro cargado"] };
 var POT = [50, 60, 100, 120, 150, 180];
+/* Comercio chico: cargadores de 7,4 a 30 kW, de corriente alterna (AC) o continua (DC). Los DC chicos sólo viven en este modo. */
+var POT_C = [[7.4, "AC"], [11, "AC"], [22, "AC"], [20, "DC"], [30, "DC"]];
+function esComercio(s) { return !!s && s.modo === "comercio"; }
+function kwTxt(v) { return String(v).replace(".", ","); }
+function ajustarModo(s) {
+  if (esComercio(s)) { if (!(s.pCarg < 50)) { s.pCarg = 7.4; s.nCarg = 1; } s.conBateria = 0; }
+  else if (s.pCarg < 50) { s.pCarg = 60; s.nCarg = 2; }
+}
 
 /* ---------------------------------------------------------------- utilidades */
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -138,7 +146,20 @@ function aMotor(s) {
   o.kwhMax = s.kwhMes; o.kwhProm = s.kwhMes; o.mesesFacturas = sinFacturas ? 0 : (s.mesesFacturas || 12);
   return o;
 }
-function evaluar(s) { return M.evaluar(aMotor(s), dist(s.distId)); }
+/* El motor no se toca. En Comercio chico la interfaz baja el mínimo de 50 kW (parámetro del motor) sólo durante esa evaluación
+   y, si no se pidió evaluar una batería, muestra el resultado sin batería (que el motor ya calcula como "sin"). */
+function evaluar(s) {
+  var com = esComercio(s), pmin = M.P.cargadores.pmin, ev;
+  if (com) M.P.cargadores.pmin = 0;
+  try { ev = M.evaluar(aMotor(s), dist(s.distId)); } finally { M.P.cargadores.pmin = pmin; }
+  if (com && !s.conBateria) {
+    ev.sinBateria = true;
+    ev.clases = { sin: ev.clases.sin, via: "NO_DEMOSTRADA_FALTA_INFO", con: ev.clases.sin }; ev.clase = ev.clases.sin;
+    ev.bess = Object.assign({}, ev.bess, { adv: [] });
+    ev.conf = Object.assign({}, ev.conf, { estimados: ev.conf.estimados.filter(function (x) { return x.indexOf("uso esperado") < 0; }) });
+  }
+  return ev;
+}
 
 function campoNum(id, k, label, unidad, ayuda, val, ej) {
   return '<div class="campo"><label for="' + id + '">' + label + '</label><div class="unidad"><input type="number" inputmode="decimal" step="any" min="0" id="' + id + '" data-k="' + k + '" value="' + (val == null ? "" : val) + '" placeholder="' + (ej || "") + '"><span>' + unidad + "</span></div>" + (ayuda ? '<span class="ayuda">' + ayuda + "</span>" : "") + "</div>";
@@ -166,10 +187,12 @@ function pintarForm() {
     campoNum("f-kwh", "kwhMes", "Consumo de un mes", "kWh", "El del mes más alto. Sirve para los costos.", s.kwhMes, "ej.: 25000") +
     '<div class="campo"><span class="lbl">¿Cuántas facturas miraste?</span>' + chips("mesesFacturas", [[12, "12 o más"], [6, "Menos de 12"]], s.mesesFacturas >= 12 ? 12 : 6, true) + "</div>" +
     '<div class="campo"><span class="lbl">¿En qué tensión recibís la luz?</span>' + chips("tension", [["BT", "Baja tensión"], ["MT", "Media tensión"]], s.tension === "MT" ? "MT" : "BT") + "</div></div>";
-  var p3 = '<div class="card paso"><h2><span class="paso-n">3</span>¿Qué querés instalar?</h2><p class="sub">Cargadores rápidos de corriente continua, de 50 kW o más.</p>' +
+  var p3 = '<div class="card paso"><h2><span class="paso-n">3</span>¿Qué querés instalar?</h2><p class="sub">' + (esComercio(s) ? "Cargadores de 7,4 a 30 kW, de corriente alterna (AC) o continua (DC), para un comercio chico." : "Cargadores rápidos de corriente continua, de 50 kW o más.") + '</p>' +
+    '<div class="campo"><span class="lbl">Tipo de instalación</span>' + chips("modo", [["estacion", "Estación / Industria<small>50 kW o más</small>"], ["comercio", "Comercio chico<small>7,4 a 30 kW</small>"]], esComercio(s) ? "comercio" : "estacion") + "</div>" +
     '<div class="campo"><span class="lbl">Cantidad de cargadores</span><div class="stepper"><button type="button" data-step="-1" aria-label="Un cargador menos">−</button><output id="o-nCarg">' + s.nCarg + '</output><button type="button" data-step="1" aria-label="Un cargador más">+</button></div></div>' +
-    '<div class="campo"><span class="lbl">Potencia de cada uno</span>' + chips("pCarg", POT.map(function (v) { return [v, v + " kW"]; }), s.pCarg, true) + "</div>" +
-    '<div class="campo"><span class="lbl">¿Ya consultaste a la distribuidora por más potencia?</span>' + chips("obra", [["DESCONOCIDO", "Todavía no"], ["NO", "Sí, no requiere obra"], ["SI", "Sí, requiere obra"]], s.obra) + "</div>" +
+    '<div class="campo"><span class="lbl">Potencia de cada uno</span>' + chips("pCarg", esComercio(s) ? POT_C.map(function (x) { return [x[0], kwTxt(x[0]) + " kW<small>" + x[1] + "</small>"]; }) : POT.map(function (v) { return [v, v + " kW"]; }), s.pCarg, true) + "</div>" +
+    '<div class="campo"><span class="lbl">¿Ya consultaste a la distribuidora por más potencia?' + (esComercio(s) ? " (opcional)" : "") + '</span>' + chips("obra", [["DESCONOCIDO", "Todavía no"], ["NO", "Sí, no requiere obra"], ["SI", "Sí, requiere obra"]], s.obra) + "</div>" +
+    (esComercio(s) ? '<div class="campo"><span class="lbl">¿Evaluar también una batería?</span>' + chips("conBateria", [[0, "No"], [1, "Sí"]], s.conBateria ? 1 : 0, true) + '<span class="chica">En un comercio chico no suele hacer falta: por defecto no se evalúa.</span></div>' : "") +
     campoNum("f-veh", "vehDia", "Vehículos que cargarían por día", "por día", "Opcional. Con este dato se estima la energía vendida y su costo.", s.vehDia, "ej.: 25") +
     '<div class="campo"><span class="lbl">Tipo de ubicación</span>' + chips("tipo", [["RUTA", "Ruta"], ["URBANA", "Ciudad"]], s.tipo === "URBANA" ? "URBANA" : "RUTA") + "</div>" +
     '<p class="chica">' + (s.dur != null || s.cons != null || s.entre != null || s.pcsKw != null || s.eNomKwh != null ? "Esta estación trae valores de uso o una batería cotizada cargados en la versión web: se respetan en el cálculo." : "La duración de las cargas y las horas de calma usan valores típicos. Se ajustan en la versión web.") + "</p></div>";
@@ -177,7 +200,7 @@ function pintarForm() {
 }
 
 function fraseCuenta(ev, s) {
-  var R = ev.red, carg = s.nCarg + " cargador" + (s.nCarg > 1 ? "es" : "") + " de " + s.pCarg + " kW";
+  var R = ev.red, carg = s.nCarg + " cargador" + (s.nCarg > 1 ? "es" : "") + " de " + kwTxt(s.pCarg) + " kW";
   if (R.pContr.ok && R.pico.ok && R.pCarg.ok) {
     var base = "Tenés contratados <b>" + n0(R.pContr.v) + " kW</b>. Tu estación ya usa hasta <b>" + n0(R.pico.v) + " kW</b>" + (R.pico.o === "estimado" ? " (estimado desde los kWh)" : "") + ", así que quedan <b>" + n0(Math.max(0, R.pRed.v)) + " kW libres</b>. ";
     return base + (R.deficit.v <= 0 ? "Los " + carg + " piden " + n0(R.pCarg.v) + " kW de la red: <b>alcanza</b>, y sobran " + n0(-R.deficit.v) + " kW."
@@ -217,7 +240,7 @@ function opcionesHTML(ev) {
       (viable ? lineaCosto(ev, "BESS") : "") + "</div>";
   } else b = '<div class="opcion no"><h4>Instalar una batería</h4><p class="sub">Todavía no se puede calcular: falta ' + esc(B.faltantes.join(" y ") || "información") + ".</p></div>";
   var c = '<div class="opcion"><h4>No cambiar nada y pagar el exceso</h4><div class="num">' + (R.aumento.ok ? n0(R.aumento.v) + " kW <small>por encima</small>" : "<small>al menos " + n0(R.deficit.v) + " kW por encima</small>") + '</div><ul><li class="nop">Se paga un recargo todos los meses</li><li class="nd">La distribuidora puede exigir regularizar o cortar</li></ul>' + lineaCosto(ev, "EXCESO") + "</div>";
-  return '<div class="opciones">' + a + b + c + "</div>";
+  return '<div class="opciones">' + a + (ev.sinBateria ? "" : b) + c + "</div>" + (ev.sinBateria ? '<p class="chica">La batería no se evalúa por defecto en un comercio chico. Si querés compararla, marcá «Evaluar también una batería» en el paso 3.</p>' : "");
 }
 function pasoLlano(ev) {
   var R = ev.red, B = ev.bess, c = ev.clase, kw = R.pTotal.ok ? n0(R.pTotal.v) + " kW" : "la potencia necesaria";
@@ -296,6 +319,7 @@ function enlazarCargadores() {
     if (b.dataset.set) {
       s[b.dataset.set] = b.dataset.num ? +b.dataset.val : b.dataset.val;
       b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      if (b.dataset.set === "modo") { ajustarModo(s); pintarForm(); }
       pintarRes(); return;
     }
     if (b.dataset.step) { s.nCarg = entre(Math.round(s.nCarg || 1) + +b.dataset.step, 1, 12); $("o-nCarg").textContent = s.nCarg; pintarRes(); return; }
@@ -328,7 +352,7 @@ function pintarInstalar() {
 function pintarMas() {
   var n = { actualizado: 0, sin_cambios: 0, desactualizado: 0, pendiente: 0 }, con = 0;
   DB.distribuidoras.forEach(function (d) { n[d.estado] = (n[d.estado] || 0) + 1; if (d.tarifas.length) con++; });
-  $("m-datos").innerHTML = "Período <b>" + esc(periodo(DB.meta.periodo)) + "</b>, último control el <b>" + esc(fecha(DB.meta.actualizado)) + "</b>. Cuadros cargados de <b>" + con + " de " + DB.distribuidoras.length + "</b> distribuidoras; <b>" + n.desactualizado + "</b> tienen un cuadro más nuevo sin cargar. Con conexión, la app busca los datos más nuevos cada vez que se abre.";
+  $("m-datos").innerHTML = "Período <b>" + esc(periodo(DB.meta.periodo)) + "</b>, último control el <b>" + esc(fecha(DB.meta.actualizado)) + "</b>. Cuadros cargados de <b>" + con + " de " + DB.distribuidoras.length + "</b> distribuidoras; <b>" + n.desactualizado + "</b> tienen un cuadro más nuevo sin cargar. Tarifa de hogares cargada en <b>" + DB.distribuidoras.filter(function (d) { return window.NodosHogar && window.NodosHogar.tieneHogar(d); }).length + "</b>. Con conexión, la app busca los datos más nuevos cada vez que se abre.";
 }
 function enlazarMas() {
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); evInst = e; pintarInstalar(); });
@@ -339,7 +363,9 @@ function enlazarMas() {
     if (e.target.closest("[data-borrar-todo]")) { $("m-borrar").innerHTML = '<span class="confirmar">¿Borrar las estaciones y los datos cargados en este teléfono?</span><button type="button" class="btn" data-borrar-todo-si="1">Sí, borrar</button><button type="button" class="btn gris" data-borrar-todo-no="1">No</button>'; return; }
     if (e.target.closest("[data-borrar-todo-no]")) { pintarBorrar(); return; }
     if (e.target.closest("[data-borrar-todo-si]")) {
-      try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_C); } catch (err) { /* sin almacenamiento */ }
+      try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_C); localStorage.removeItem(CLAVE_M); } catch (err) { /* sin almacenamiento */ }
+      if (window.NodosHogarVista) window.NodosHogarVista.borrar();
+      hogarMontado = false; pintarModo();
       C = { prov: "", dist: "", kw: 150, kwh: 20000, ten: "BT", pico: 25, valle: 20, imp: false };
       S.ests = [ejemplo()]; S.sel = "ej-b";
       pintarCostoForm(); pintarCosto(); irEstacion(S.sel); pintarBorrar("Listo: se borraron los datos de este teléfono.");
@@ -347,6 +373,33 @@ function enlazarMas() {
   });
 }
 function pintarBorrar(msg) { $("m-borrar").innerHTML = '<button type="button" class="btn gris" data-borrar-todo="1">Borrar mis datos de este teléfono</button>' + (msg ? '<span class="chica">' + esc(msg) + "</span>" : ""); }
+
+/* ============================================================ modo de Cargadores */
+/* Hogar usa hogar.js (cálculo) y hogar_vista.js (pantalla): los mismos archivos que la plataforma web. */
+var hogarMontado = false, hogarPedido = null;
+function modoCarg() { var m = leer(CLAVE_M); return m === "hogar" || m === "estacion" ? m : null; }
+function pintarModo() {
+  if (!DB) return;
+  var m = modoCarg();
+  $("cg-elegir").hidden = !!m; $("cg-modo").hidden = !m; $("cg-hogar").hidden = m !== "hogar"; $("cg-estacion").hidden = m !== "estacion";
+  document.querySelectorAll("#cg-modo button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.modo === m)); });
+  $("cg-titulo").textContent = m === "hogar" ? "¿Cuánto sube mi factura con un cargador?" : m === "estacion" ? "¿Tu estación, comercio o industria puede sumar cargadores?" : "¿Dónde querés sumar un cargador?";
+  $("cg-bajada").textContent = m === "hogar" ? "Modo Hogar. Con el consumo de tu casa y los kilómetros que hacés por mes. El resultado se actualiza mientras cargás."
+    : m === "estacion" ? "Tres pasos con datos de tu factura de luz. El resultado se actualiza mientras cargás." : "Elegí tu caso. Los dos modos calculan con los mismos cuadros tarifarios.";
+  if (m === "hogar" && window.NodosHogarVista && (!hogarMontado || hogarPedido)) {
+    window.NodosHogarVista.montar($("hg-caja"), DB, hogarPedido ? { modo: hogarPedido } : {}); hogarMontado = true; hogarPedido = null;
+  }
+}
+function enlazarModo() {
+  $("v-cargadores").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-modo]"); if (!b) return;
+    escribir(CLAVE_M, b.dataset.modo); pintarModo(); window.scrollTo(0, 0);
+  });
+  $("c-quien").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-quien]"); if (!b || b.dataset.quien !== "hogar") return;
+    escribir(CLAVE_M, "hogar"); hogarPedido = "factura"; pintarModo(); location.hash = "#cargadores";
+  });
+}
 
 /* =================================================================== navegación */
 var VISTAS = ["costo", "cargadores", "mas"];
@@ -368,6 +421,7 @@ function iniciar() {
   pintarCostoForm(); pintarCosto(); enlazarCosto();
   pintarCab(); pintarForm(); pintarRes(); enlazarCargadores();
   pintarMas(); pintarBorrar(); pintarInstalar();
+  pintarModo(); enlazarModo();
   $("cargando").hidden = true; $("app").hidden = false;
 }
 function traer() {

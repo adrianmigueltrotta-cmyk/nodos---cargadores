@@ -1,8 +1,8 @@
 /* Nodos · service worker de la app del teléfono. Guarda la app para abrirla sin conexión.
    Al cambiar cualquier archivo de la app hay que cambiar VERSION: así los teléfonos descargan todo de nuevo. */
-var VERSION = "20261205-1";
+var VERSION = "20261206-1";
 var CACHE = "nodos-cargadores-" + VERSION;
-var ARCHIVOS = ["./", "index.html", "app.js", "motor.js", "manifest.webmanifest", "data/tarifas.json",
+var ARCHIVOS = ["./", "index.html", "app.js", "motor.js", "hogar.js", "hogar_vista.js", "manifest.webmanifest", "data/tarifas.json",
                 "fonts/space-grotesk-400.woff2", "fonts/space-grotesk-500.woff2", "fonts/space-grotesk-700.woff2", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"];
 
 self.addEventListener("install", function (e) {
